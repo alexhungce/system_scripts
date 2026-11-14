@@ -314,6 +314,25 @@ install_build_packages() {
 			    libssl-dev
 }
 
+install_kworkflow() {
+	if command -v kw > /dev/null; then
+		log "kworkflow is already installed."
+		return
+	fi
+
+	log "Installing kworkflow..."
+	local kw_dir="$HOME/$SOURCE_DIRECTORY/kworkflow"
+
+	if [ ! -d "$kw_dir" ]; then
+		git clone https://github.com/kworkflow/kworkflow.git "$kw_dir"
+	fi
+
+	pushd "$kw_dir" > /dev/null || exit 1
+	git checkout master
+	./setup.sh -i -f
+	popd > /dev/null || exit 1
+}
+
 install_packages () {
 	install_generic_packages
 
@@ -446,6 +465,8 @@ setup_dev() {
 	ccache --set-config=sloppiness=include_file_mtime,include_file_ctime	# clear with "ccache -c"
 	ccache --set-config=compression=true
 	ccache --set-config=compression_level=1
+
+	install_kworkflow
 }
 
 # assign default directories if there aren't any
