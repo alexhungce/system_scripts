@@ -412,6 +412,12 @@ configure_system () {
 		echo "blacklist uvcvideo" | sudo tee -a /etc/modprobe.d/blacklist.conf
 	fi
 
+	# prevent sudo from echoing '*' while reading the password
+	if [ ! -f /etc/sudoers.d/pwfeedback ]; then
+		echo "Defaults !pwfeedback" | sudo tee /etc/sudoers.d/pwfeedback
+		sudo chmod 0440 /etc/sudoers.d/pwfeedback
+	fi
+
 	# desktop only below
 	if ! is_desktop; then
 		return
