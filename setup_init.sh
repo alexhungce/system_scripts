@@ -117,23 +117,54 @@ install_brave() {
 	fi
 }
 
-install_maestral() {
-	if ! command -v maestral > /dev/null; then
-		log "Installing Maestral Dropbox Client..."
-		sudo apt install python3-venv python3-pip python3-systemd -y
+install_dropbox() {
+	local service_dir="$HOME/.config/systemd/user"
 
-		# Create a hidden directory for the virtual environment
-		python3 -m venv ~/.maestral-venv
-		# Install Maestral
-		~/.maestral-venv/bin/python3 -m pip install --upgrade maestral
-
-		sudo ln -sf ~/.maestral-venv/bin/maestral /usr/local/bin/maestral
-
-		log "1. Run 'maestral start' to link your Dropbox account."
-		log "2. Run 'maestral autostart -Y' to enable autostart on login."
-
+	if [ ! -x "$HOME/.dropbox-dist/dropboxd" ]; then
+		log "Installing Dropbox daemon..."
+		curl -fsSL "https://www.dropbox.com/download?plat=lnx.x86_64" | tar xzf - -C "$HOME"
 	else
-		log "Maestral Dropbox Client is already installed."
+		log "Dropbox daemon is already installed."
+	fi
+
+	if [ ! -x "$HOME/bin/dropbox" ]; then
+		log "Installing Dropbox CLI..."
+		mkdir -p "$HOME/bin"
+		curl -fsSL -o "$HOME/bin/dropbox" "https://www.dropbox.com/download?dl=packages/dropbox.py"
+		chmod +x "$HOME/bin/dropbox"
+	else
+		log "Dropbox CLI is already installed."
+	fi
+
+	log "Installing Dropbox systemd user service..."
+	mkdir -p "$service_dir"
+	cat > "$service_dir/dropbox.service" <<-'EOF'
+		[Unit]
+		Description=Dropbox Daemon
+		After=network-online.target graphical-session.target
+		PartOf=graphical-session.target
+
+		[Service]
+		ExecStart=%h/.dropbox-dist/dropboxd
+		Restart=on-failure
+
+		[Install]
+		WantedBy=graphical-session.target
+	EOF
+
+	# Dropbox may recreate its autostart entry after linking, duplicating the service
+	rm -f "$HOME/.config/autostart/dropbox.desktop"
+
+	if systemctl --user show-environment > /dev/null 2>&1; then
+		systemctl --user daemon-reload
+		systemctl --user enable --now dropbox.service
+
+		log "Dropbox needs to be linked: open the URL shown by 'journalctl --user -u dropbox'"
+		log "in a browser, sign in, and wait for ~/Dropbox to sync."
+		log "After linking, remove ~/.config/autostart/dropbox.desktop if Dropbox created it."
+	else
+		warn "No systemd user session; Dropbox service not enabled."
+		warn "Link with '~/.dropbox-dist/dropboxd', then enable dropbox.service."
 	fi
 }
 
@@ -280,7 +311,7 @@ install_desktop_packages () {
 	install_kitty
 	install_chrome
 	install_brave
-	install_maestral
+	install_dropbox
 	popd
 }
 
