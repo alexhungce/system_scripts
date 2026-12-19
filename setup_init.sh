@@ -30,7 +30,7 @@ setup_src_dir() {
 	if [ -d "$src_dir" ]; then
 		if [ -e "$dev_dir" ]; then
 			warn "Both '$src_dir' and '$dev_dir' exist. Cannot rename automatically."
-			return 1
+			return
 		fi
 		log "Renaming '$src_dir' -> '$dev_dir'"
 		mv "$src_dir" "$dev_dir"
