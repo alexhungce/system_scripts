@@ -72,9 +72,8 @@ update_sources() {
 	if [ -f "$source_file" ]; then
 		sudo sed -i 's/\(ca\.\)\?archive\.ubuntu\.com/mirror.it.ubc.ca/g' "$source_file"
 
-		if ! grep -q "deb-src" "$source_file"; then
-			sudo sed -i 's/deb/deb deb-src/g' "$source_file"
-		fi
+		sudo sed -i 's/^Types:[[:space:]]*deb[[:space:]]*$/Types: deb deb-src/' \
+			"$source_file"
 	else
 		warn "$source_file not found. Skipping source modification."
 	fi
