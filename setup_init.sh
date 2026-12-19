@@ -228,13 +228,13 @@ install_generic_packages () {
 			    crudini \
 			    curl \
 			    fd-find \
+			    fuse3 \
 			    fzf \
 			    git \
 			    git-email \
 			    git-lfs \
 			    gitk \
 			    glow \
-			    htop \
 			    iw \
 			    lm-sensors \
 			    libfuse-dev \
@@ -255,6 +255,7 @@ install_generic_packages () {
 			    python3-q-text-as-data \
 			    python3-virtualenv \
 			    radeontop \
+			    rclone \
 			    screen \
 			    shellcheck \
 			    sshfs \
@@ -289,7 +290,6 @@ install_desktop_packages () {
 			    fcitx5-chinese-addons \
 			    fcitx5-chewing \
 			    fonts-jetbrains-mono \
-			    gpaste-2 \
 			    linux-tools-generic \
 			    linux-tools-`uname -r` \
 			    meld \
