@@ -9,7 +9,7 @@ DEST_DIR=$HOME
 VSCODE_BACKUP="$DOT_FILE/vscode"
 VSCODE_DEST="$HOME/.config/Code/User"
 
-BACKUP_DIR_LIST=( pulsar mozilla )
+BACKUP_DIR_LIST=( mozilla )
 BACKUP_DIR_SNAP_LIST=( thunderbird )
 BACKUP_FILE_LIST=( msmtprc pwclientrc gnupg ssh vim vimrc lnxpromote )
 BACKUP_CONFIG_DIR_LIST=( ghostty kitty mpv zim )

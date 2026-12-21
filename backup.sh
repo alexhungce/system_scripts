@@ -8,7 +8,7 @@ CONFIG_FILE="config"
 VSCODE_BACKUP="$BACKUP_DIR/$DOT_FILE/vscode"
 VSCODE_CONFIG="$HOME/.config/Code/User"
 
-BACKUP_DIR_LIST=( pulsar mozilla )
+BACKUP_DIR_LIST=( mozilla )
 BACKUP_FILE_LIST=( msmtprc pwclientrc gnupg ssh vim vimrc lnxpromote )
 BACKUP_CONFIG_DIR_LIST=( ghostty kitty mpv zim )
 THUNDERBIRD_DIR="snap/thunderbird/common/.thunderbird"
