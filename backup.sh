@@ -11,7 +11,14 @@ VSCODE_CONFIG="$HOME/.config/Code/User"
 BACKUP_DIR_LIST=( pulsar mozilla )
 BACKUP_DIR_SNAP_LIST=( thunderbird )
 BACKUP_FILE_LIST=( msmtprc pwclientrc gnupg ssh vim vimrc lnxpromote )
-BACKUP_CONFIG_DIR_LIST=( BraveSoftware ghostty kitty mpv zim )
+BACKUP_CONFIG_DIR_LIST=( ghostty kitty mpv zim )
+BRAVE_CONFIG_DIR=".config/BraveSoftware"
+BRAVE_EXCLUDES=(
+	"*/Cache" "*/Code Cache" "*/GPUCache" "*/Service Worker" "*/blob_storage"
+	"*ShaderCache" "*Dawn*Cache" "Crash Reports" "BrowserMetrics*" "Singleton*"
+	"component_crx_cache" "Safe Browsing" "WidevineCdm" "ZxcvbnData"
+	"OptimizationGuide*" "OnDeviceHeadSuggestModel"
+)
 BACKUP_CONFIG_KDE_LIST=( kglobalshortcutsrc kwinrc plasma-org.kde.plasma.desktop-appletsrc \
 			 plasmashellrc yakuakerc )
 
@@ -47,6 +54,17 @@ do
 		warn "Directory snap/${dir} does not exist, skipping archive."
 	fi
 done
+
+if [ -d "$BRAVE_CONFIG_DIR" ]; then
+	if pgrep -x brave >/dev/null 2>&1; then
+		warn "Brave Browser appears to be running; close it for a clean backup."
+	fi
+	log "creating Brave Browser archive..."
+	tar "${BRAVE_EXCLUDES[@]/#/--exclude=${BRAVE_CONFIG_DIR}/Brave-Browser/}" \
+		-zcf "$BACKUP_DIR/brave.tar.gz" "$BRAVE_CONFIG_DIR"
+else
+	warn "Directory ${BRAVE_CONFIG_DIR} does not exist, skipping archive."
+fi
 
 log "copying dot files and directories..."
 for file in "${BACKUP_FILE_LIST[@]}"

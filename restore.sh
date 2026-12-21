@@ -12,7 +12,7 @@ VSCODE_DEST="$HOME/.config/Code/User"
 BACKUP_DIR_LIST=( pulsar mozilla )
 BACKUP_DIR_SNAP_LIST=( thunderbird )
 BACKUP_FILE_LIST=( msmtprc pwclientrc gnupg ssh vim vimrc lnxpromote )
-BACKUP_CONFIG_DIR_LIST=( BraveSoftware ghostty kitty mpv zim )
+BACKUP_CONFIG_DIR_LIST=( ghostty kitty mpv zim )
 
 # Helper functions
 log() {
@@ -35,6 +35,15 @@ for dir in "${BACKUP_DIR_SNAP_LIST[@]}"
 do
 	[ -e "${dir}.tar.gz" ] && tar -xf "${dir}.tar.gz" -C "$DEST_DIR/"
 done
+
+if [ -e "brave.tar.gz" ]; then
+	if pgrep -x brave >/dev/null 2>&1; then
+		warn "Brave Browser appears to be running; close it before restoring for best results."
+	fi
+	log "restoring Brave Browser config..."
+	tar -xf "brave.tar.gz" -C "$DEST_DIR"
+	rm -f "$DEST_DIR/.config/BraveSoftware/Brave-Browser"/Singleton*
+fi
 
 log "copying dot files..."
 tar -xf "$DOT_FILE.tar.gz"
