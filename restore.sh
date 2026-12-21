@@ -9,7 +9,6 @@ DEST_DIR=$HOME
 VSCODE_BACKUP="$DOT_FILE/vscode"
 VSCODE_DEST="$HOME/.config/Code/User"
 
-BACKUP_DIR_LIST=( mozilla )
 BACKUP_DIR_SNAP_LIST=( thunderbird )
 BACKUP_FILE_LIST=( msmtprc pwclientrc gnupg ssh vim vimrc lnxpromote )
 BACKUP_CONFIG_DIR_LIST=( ghostty kitty mpv zim )
@@ -26,10 +25,14 @@ warn() {
 cd "$HOME/$BACKUP_DIR" || exit
 
 log "extracting archives..."
-for dir in "${BACKUP_DIR_LIST[@]}"
-do
-	[ -e "${dir}.tar.gz" ] && tar -xf "${dir}.tar.gz" -C "$DEST_DIR"
-done
+if [ -e "mozilla.tar.gz" ]; then
+	if pgrep -x firefox >/dev/null 2>&1; then
+		warn "Firefox appears to be running; close it before restoring for best results."
+	fi
+	log "restoring Mozilla config..."
+	tar -xf "mozilla.tar.gz" -C "$DEST_DIR"
+	rm -f "$DEST_DIR/.mozilla/firefox"/*/{lock,.parentlock}
+fi
 
 for dir in "${BACKUP_DIR_SNAP_LIST[@]}"
 do

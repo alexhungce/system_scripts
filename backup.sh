@@ -8,7 +8,13 @@ CONFIG_FILE="config"
 VSCODE_BACKUP="$BACKUP_DIR/$DOT_FILE/vscode"
 VSCODE_CONFIG="$HOME/.config/Code/User"
 
-BACKUP_DIR_LIST=( mozilla )
+MOZILLA_DIR=".mozilla"
+MOZILLA_EXCLUDES=(
+	"Crash Reports" "Pending Pings" "*/cache2" "*/startupCache" "*/shader-cache"
+	"*/crashes" "*/datareporting" "*/minidumps" "*/saved-telemetry-pings"
+	"*/gmp-*" "*/security_state" "*/storage/default/http*"
+	"*/storage/temporary" "*/storage/to-be-removed" "*/lock" "*/.parentlock"
+)
 BACKUP_FILE_LIST=( msmtprc pwclientrc gnupg ssh vim vimrc lnxpromote )
 BACKUP_CONFIG_DIR_LIST=( ghostty kitty mpv zim )
 THUNDERBIRD_DIR="snap/thunderbird/common/.thunderbird"
@@ -40,16 +46,17 @@ log "initializing backup directories..."
 cd "$HOME" || exit
 mkdir -p "$BACKUP_DIR/$DOT_FILE"/{.config,gitconfig,vscode} "$BACKUP_DIR/$CONFIG_FILE"
 
-# compress .atom, .mozilla and .thunderbird
-log "creating application archives..."
-for dir in "${BACKUP_DIR_LIST[@]}"
-do
-	if [ -d ".${dir}" ]; then
-		tar -zcf "$BACKUP_DIR/${dir}.tar.gz" ".${dir}"
-	else
-		warn "Directory .${dir} does not exist, skipping archive."
+# compress .mozilla, .thunderbird and Brave config
+if [ -d "$MOZILLA_DIR" ]; then
+	if pgrep -x firefox >/dev/null 2>&1; then
+		warn "Firefox appears to be running; close it for a clean backup."
 	fi
-done
+	log "creating Mozilla archive..."
+	tar "${MOZILLA_EXCLUDES[@]/#/--exclude=${MOZILLA_DIR}/firefox/}" \
+		-zcf "$BACKUP_DIR/mozilla.tar.gz" "$MOZILLA_DIR"
+else
+	warn "Directory ${MOZILLA_DIR} does not exist, skipping archive."
+fi
 
 if [ -d "$THUNDERBIRD_DIR" ]; then
 	if pgrep -x thunderbird >/dev/null 2>&1; then
