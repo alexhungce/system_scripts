@@ -9,9 +9,14 @@ VSCODE_BACKUP="$BACKUP_DIR/$DOT_FILE/vscode"
 VSCODE_CONFIG="$HOME/.config/Code/User"
 
 BACKUP_DIR_LIST=( pulsar mozilla )
-BACKUP_DIR_SNAP_LIST=( thunderbird )
 BACKUP_FILE_LIST=( msmtprc pwclientrc gnupg ssh vim vimrc lnxpromote )
 BACKUP_CONFIG_DIR_LIST=( ghostty kitty mpv zim )
+THUNDERBIRD_DIR="snap/thunderbird/common/.thunderbird"
+THUNDERBIRD_EXCLUDES=(
+	"Crash Reports" "Pending Pings" "*/cache2" "*/startupCache" "*/shader-cache"
+	"*/crashes" "*/datareporting" "*/minidumps" "*/saved-telemetry-pings"
+	"*/global-messages-db.sqlite*" "*/parent.lock" "*/.parentlock" "*.msf"
+)
 BRAVE_CONFIG_DIR=".config/BraveSoftware"
 BRAVE_EXCLUDES=(
 	"*/Cache" "*/Code Cache" "*/GPUCache" "*/Service Worker" "*/blob_storage"
@@ -46,14 +51,16 @@ do
 	fi
 done
 
-for dir in "${BACKUP_DIR_SNAP_LIST[@]}"
-do
-	if [ -d "snap/${dir}" ]; then
-		tar -zcf "$BACKUP_DIR/${dir}.tar.gz" "snap/${dir}"
-	else
-		warn "Directory snap/${dir} does not exist, skipping archive."
+if [ -d "$THUNDERBIRD_DIR" ]; then
+	if pgrep -x thunderbird >/dev/null 2>&1; then
+		warn "Thunderbird appears to be running; close it for a clean backup."
 	fi
-done
+	log "creating Thunderbird archive..."
+	tar "${THUNDERBIRD_EXCLUDES[@]/#/--exclude=${THUNDERBIRD_DIR}/}" \
+		-zcf "$BACKUP_DIR/thunderbird.tar.gz" "$THUNDERBIRD_DIR"
+else
+	warn "Directory ${THUNDERBIRD_DIR} does not exist, skipping archive."
+fi
 
 if [ -d "$BRAVE_CONFIG_DIR" ]; then
 	if pgrep -x brave >/dev/null 2>&1; then
